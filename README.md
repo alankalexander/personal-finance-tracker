@@ -59,8 +59,7 @@ Open http://127.0.0.1:5000, create an account and start tracking.
 
 ## Deploy
 
-Set `SECRET_KEY` and `DATABASE_URL` (a PostgreSQL URL) as environment variables, then deploy to Vercel or Render. Receipt uploads are temporary on these hosts, so use cloud storage if you need them to persist.
-
+ as environment variables, then deploy to Vercel or Render. Receipt uploads are temporary on these hosts, so use cloud storage if you need them to persist.
 ## License
 
 MIT
