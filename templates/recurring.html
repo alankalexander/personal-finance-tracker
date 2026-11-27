@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <h5>New Recurring Expense</h5>
+    <form method="post">{{ form.hidden_tag() }}
+      {{ field(form.title) }}{{ field(form.amount) }}{{ field(form.category) }}{{ field(form.start_date) }}
+      {{ form.submit(class="btn btn-primary w-100") }}</form>
+    <p class="small text-muted mt-2 mb-0">Repeats monthly on the same day. Expenses are created automatically when due.</p>
+  </div></div></div>
+  <div class="col-md-8"><div class="card shadow-sm"><div class="card-body">
+    <h5>Your Rules</h5>
+    <table class="table align-middle">
+      {% for r in rows %}<tr>
+        <td>{{ r.title }} <span class="badge bg-secondary">{{ r.category }}</span></td>
+        <td>₹{{ '%.2f'|format(r.amount) }}</td>
+        <td class="small">Next: {{ r.next_due }}</td>
+        <td class="text-end">
+          <form class="d-inline" method="post" action="{{ url_for('toggle_recurring', rid=r.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm {{ 'btn-outline-warning' if r.active else 'btn-outline-success' }}">
+              {{ 'Pause' if r.active else 'Resume' }}</button></form>
+          <form class="d-inline" method="post" action="{{ url_for('delete_recurring', rid=r.id) }}"
+                onsubmit="return confirm('Delete rule?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-danger">Delete</button></form></td>
+      </tr>{% else %}<tr><td class="text-muted">No recurring expenses.</td></tr>{% endfor %}
+    </table>
+  </div></div></div>
+</div>
+{% endblock %}

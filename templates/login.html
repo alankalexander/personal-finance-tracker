@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block content %}
+<div class="card mx-auto max-w-md">
+  <h1 class="mb-4 text-xl font-semibold">Log In</h1>
+  <form method="post">{{ form.hidden_tag() }}
+    {{ field(form.email) }}{{ field(form.password) }}
+    {{ form.submit(class="btn-primary w-full") }}
+  </form>
+  <div class="mt-4 space-y-1 text-sm text-slate-600">
+    <p>No account? <a class="text-indigo-600 hover:underline" href="{{ url_for('register') }}">Sign up</a></p>
+    <p><a class="text-indigo-600 hover:underline" href="{{ url_for('forgot_password') }}">Forgot password?</a></p>
+  </div>
+</div>
+{% endblock %}

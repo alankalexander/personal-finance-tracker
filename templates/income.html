@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body">
+    <h5>Add Income</h5>
+    <form method="post">{{ form.hidden_tag() }}
+      {{ field(form.source) }}{{ field(form.amount) }}{{ field(form.date) }}
+      {{ form.submit(class="btn btn-success w-100") }}</form>
+  </div></div></div>
+  <div class="col-md-8"><div class="card shadow-sm"><div class="card-body">
+    <h5>Income <span class="text-muted fs-6">(total ₹{{ '%.2f'|format(total) }})</span></h5>
+    <table class="table align-middle">
+      {% for r in rows %}<tr><td>{{ r.date }}</td><td>{{ r.source }}</td>
+        <td class="text-end">₹{{ '%.2f'|format(r.amount) }}</td>
+        <td class="text-end"><form method="post" action="{{ url_for('delete_income', iid=r.id) }}"
+              onsubmit="return confirm('Delete?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+      {% else %}<tr><td class="text-muted">No income yet.</td></tr>{% endfor %}
+    </table>
+  </div></div></div>
+</div>
+{% endblock %}

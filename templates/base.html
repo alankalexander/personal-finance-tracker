@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+
+<nav class="bg-slate-900 text-white">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+    <a href="/" class="text-lg font-semibold">💰 Expense Tracker</a>
+
+    {% if current_user.is_authenticated %}
+      <div class="flex flex-wrap gap-4 text-sm text-slate-300">
+        <a class="hover:text-white" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="hover:text-white" href="{{ url_for('expense_list') }}">Expenses</a>
+        <a class="hover:text-white" href="{{ url_for('summary') }}">Summary</a>
+        <a class="hover:text-white" href="{{ url_for('income') }}">Income</a>
+        <a class="hover:text-white" href="{{ url_for('recurring') }}">Recurring</a>
+        <a class="hover:text-white" href="{{ url_for('goals') }}">Goals</a>
+      </div>
+      <div class="ml-auto flex items-center gap-3 text-sm">
+        <span class="text-slate-300">Hi, {{ current_user.username }}</span>
+        <a class="rounded-lg border border-slate-600 px-3 py-1 hover:bg-slate-800" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    {% else %}
+      <div class="ml-auto flex items-center gap-2 text-sm">
+        <a class="rounded-lg border border-slate-600 px-3 py-1 hover:bg-slate-800" href="{{ url_for('login') }}">Login</a>
+        <a class="rounded-lg bg-indigo-600 px-3 py-1 hover:bg-indigo-500" href="{{ url_for('register') }}">Sign Up</a>
+      </div>
+    {% endif %}
+  </div>
+</nav>
+
+<main class="mx-auto max-w-6xl px-4 py-6">
+  {% set flash_colors = {
+    'success': 'bg-green-50 text-green-800 border-green-200',
+    'danger':  'bg-red-50 text-red-800 border-red-200',
+    'warning': 'bg-amber-50 text-amber-800 border-amber-200',
+    'info':    'bg-blue-50 text-blue-800 border-blue-200'} %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}
+    <div class="mb-4 flex items-start justify-between rounded-lg border px-4 py-3 text-sm {{ flash_colors.get(cat, flash_colors['info']) }}">
+      <span>{{ m }}</span>
+      <button type="button" class="ml-4 font-bold leading-none" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

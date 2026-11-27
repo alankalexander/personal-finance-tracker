@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Summary cards -->
+<div class="mb-6 grid gap-4 md:grid-cols-3">
+  <div class="card">
+    <p class="text-sm text-slate-500">Total Spent</p>
+    <p class="mt-1 text-2xl font-semibold">₹{{ '%.2f'|format(total) }}</p>
+  </div>
+
+  <div class="card">
+    <p class="text-sm text-slate-500">This Month</p>
+    <p class="mt-1 text-2xl font-semibold">₹{{ '%.2f'|format(month) }}</p>
+  </div>
+
+  <!-- Budget status (read-only; edit it on the Expenses tab) -->
+  <div class="card {{ 'border-red-400' if over_budget }}">
+    <p class="text-sm text-slate-500">Monthly Budget
+      {% if over_budget %}<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">Over!</span>{% endif %}
+    </p>
+    {% if budget > 0 %}
+      <p class="mt-1 text-2xl font-semibold">₹{{ '%.2f'|format(budget) }}</p>
+      <div class="mt-2 h-2 rounded bg-slate-200">
+        <div class="h-2 rounded {{ 'bg-red-500' if over_budget else 'bg-emerald-500' }}"
+             style="width: {{ [pct, 100]|min }}%"></div>
+      </div>
+      <p class="mt-1 text-xs text-slate-500">
+        {% if over_budget %}₹{{ '%.2f'|format(-remaining) }} over{% else %}₹{{ '%.2f'|format(remaining) }} left{% endif %}
+        · <a class="text-indigo-600 hover:underline" href="{{ url_for('expense_list') }}">Change</a>
+      </p>
+    {% else %}
+      <p class="mt-1 text-sm text-slate-500">No budget set.
+        <a class="text-indigo-600 hover:underline" href="{{ url_for('expense_list') }}">Set one</a></p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="grid gap-4 md:grid-cols-5">
+  <div class="card md:col-span-3">
+    <h2 class="mb-3 text-sm font-semibold text-slate-600">Monthly Spending Trend</h2>
+    <canvas id="lineChart"></canvas>
+  </div>
+  <div class="card md:col-span-2">
+    <h2 class="mb-3 text-sm font-semibold text-slate-600">By Category</h2>
+    <canvas id="pieChart"></canvas>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const monthly = {{ monthly|tojson }};
+  const byCat = {{ by_cat|tojson }};
+  const palette = ['#6366f1','#10b981','#f59e0b','#ef4444','#0ea5e9','#8b5cf6','#64748b'];
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: Object.keys(monthly),
+      datasets: [{ label: 'Spent (₹)', data: Object.values(monthly), tension: 0.3, fill: true,
+                   borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.15)' }]
+    }
+  });
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: { labels: Object.keys(byCat), datasets: [{ data: Object.values(byCat), backgroundColor: palette }] }
+  });
+</script>
+{% endblock %}

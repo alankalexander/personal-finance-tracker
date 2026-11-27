@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <a class="btn-ghost" href="{{ url_for('summary', month=prev_m) }}">← Prev</a>
+  <h1 class="text-xl font-semibold">{{ label }}</h1>
+  <a class="btn-ghost" href="{{ url_for('summary', month=next_m) }}">Next →</a>
+</div>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card">
+    <p class="text-sm text-slate-500">Income</p>
+    <p class="mt-1 text-2xl font-semibold text-emerald-600">₹{{ '%.2f'|format(earned) }}</p>
+  </div>
+  <div class="card">
+    <p class="text-sm text-slate-500">Spent ({{ count }} items)</p>
+    <p class="mt-1 text-2xl font-semibold text-red-600">₹{{ '%.2f'|format(spent) }}</p>
+  </div>
+  <div class="card">
+    <p class="text-sm text-slate-500">Net</p>
+    <p class="mt-1 text-2xl font-semibold {{ 'text-emerald-600' if net >= 0 else 'text-red-600' }}">₹{{ '%.2f'|format(net) }}</p>
+  </div>
+  <div class="card">
+    <p class="text-sm text-slate-500">Budget used</p>
+    {% if budget > 0 %}
+      {% set pct = (spent / budget * 100)|round|int %}
+      <p class="mt-1 text-2xl font-semibold">{{ pct }}%</p>
+      <div class="mt-2 h-2 rounded bg-slate-200">
+        <div class="h-2 rounded {{ 'bg-red-500' if pct > 100 else 'bg-emerald-500' }}" style="width: {{ [pct, 100]|min }}%"></div>
+      </div>
+    {% else %}
+      <p class="mt-1 text-2xl font-semibold">—</p>
+      <p class="text-xs text-slate-500">Set a budget on the dashboard</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2">
+  <div class="card">
+    <h2 class="mb-3 text-sm font-semibold text-slate-600">Spending by category</h2>
+    {% for name, amt in cats %}
+      {% set share = (amt / spent * 100)|round|int if spent else 0 %}
+      <div class="mb-3">
+        <div class="flex justify-between text-sm">
+          <span>{{ name }}</span><span class="text-slate-600">₹{{ '%.2f'|format(amt) }} ({{ share }}%)</span>
+        </div>
+        <div class="mt-1 h-2 rounded bg-slate-200"><div class="h-2 rounded bg-indigo-500" style="width: {{ share }}%"></div></div>
+      </div>
+    {% else %}
+      <p class="text-sm text-slate-500">No expenses this month.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2 class="mb-3 text-sm font-semibold text-slate-600">Top 5 expenses</h2>
+    <table class="min-w-full">
+      {% for e in top %}
+      <tr class="border-b border-slate-100 last:border-0">
+        <td class="td whitespace-nowrap">{{ e.date }}</td>
+        <td class="td">{{ e.title }} <span class="badge">{{ e.category }}</span></td>
+        <td class="td text-right font-medium">₹{{ '%.2f'|format(e.amount) }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="td text-slate-500">Nothing yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

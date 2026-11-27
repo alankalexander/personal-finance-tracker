@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block content %}
+<div class="card mx-auto max-w-md">
+  <h1 class="mb-4 text-xl font-semibold">Forgot Password</h1>
+  <form method="post">{{ form.hidden_tag() }}
+    {{ field(form.email) }}
+    {{ form.submit(class="btn-primary w-full") }}
+  </form>
+</div>
+{% endblock %}

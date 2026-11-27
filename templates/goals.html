@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block content %}
+<div class="grid gap-4 md:grid-cols-3">
+  <div class="card">
+    <h2 class="mb-4 text-lg font-semibold">New Savings Goal</h2>
+    <form method="post">{{ form.hidden_tag() }}
+      {{ field(form.name) }}{{ field(form.target_amount) }}{{ field(form.deadline) }}
+      {{ form.submit(class="btn-primary w-full") }}
+    </form>
+  </div>
+
+  <div class="space-y-4 md:col-span-2">
+    {% for g in rows %}
+    {% set pct = [((g.saved_amount / g.target_amount) * 100)|round|int, 100]|min %}
+    {% set left = g.target_amount - g.saved_amount %}
+    <div class="card">
+      <div class="flex items-start justify-between">
+        <h3 class="font-semibold">{{ g.name }}
+          {% if pct >= 100 %}<span class="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">Reached!</span>{% endif %}
+        </h3>
+        <span class="text-xs text-slate-500">{% if g.deadline %}by {{ g.deadline }}{% endif %}</span>
+      </div>
+
+      <div class="my-3 h-5 rounded-full bg-slate-200">
+        <div class="flex h-5 items-center justify-center rounded-full bg-emerald-500 text-xs font-medium text-white"
+             style="width: {{ pct }}%; min-width: 2.5rem">{{ pct }}%</div>
+      </div>
+
+      <p class="mb-3 text-sm">₹{{ '%.2f'|format(g.saved_amount) }} of ₹{{ '%.2f'|format(g.target_amount) }}
+        {% if left > 0 %}<span class="text-slate-500">· ₹{{ '%.2f'|format(left) }} left</span>{% endif %}</p>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <form class="flex gap-2" method="post" action="{{ url_for('goal_contribute', gid=g.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="amount" type="number" step="0.01" min="0.01" placeholder="Add savings" required class="input w-36">
+          <button class="btn-success">Add</button>
+        </form>
+        <form method="post" action="{{ url_for('delete_goal', gid=g.id) }}" onsubmit="return confirm('Delete goal?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-slate-500">No goals yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
